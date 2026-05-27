@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -113,26 +114,28 @@ export function Header() {
           </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72">
-          <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem className="flex flex-col items-start gap-0.5">
-            <span className="text-sm font-medium">Nuevo lead urgente</span>
-            <span className="text-xs text-zinc-500">
-              Florencia Medina - Caldera se apaga sola
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="flex flex-col items-start gap-0.5">
-            <span className="text-sm font-medium">Presupuesto aprobado</span>
-            <span className="text-xs text-zinc-500">
-              Laura Bustamante - $15.000
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="flex flex-col items-start gap-0.5">
-            <span className="text-sm font-medium">Automatización ejecutada</span>
-            <span className="text-xs text-zinc-500">
-              Urgencia inmediata - Asignación automática
-            </span>
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="flex flex-col items-start gap-0.5">
+              <span className="text-sm font-medium">Nuevo lead urgente</span>
+              <span className="text-xs text-zinc-500">
+                Florencia Medina - Caldera se apaga sola
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex flex-col items-start gap-0.5">
+              <span className="text-sm font-medium">Presupuesto aprobado</span>
+              <span className="text-xs text-zinc-500">
+                Laura Bustamante - $15.000
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex flex-col items-start gap-0.5">
+              <span className="text-sm font-medium">Automatización ejecutada</span>
+              <span className="text-xs text-zinc-500">
+                Urgencia inmediata - Asignación automática
+              </span>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -150,14 +153,16 @@ export function Header() {
           </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>Perfil</DropdownMenuItem>
-          <DropdownMenuItem>Configuración</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-red-400">
-            Cerrar Sesión
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>Perfil</DropdownMenuItem>
+            <DropdownMenuItem>Configuración</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="text-red-400">
+              Cerrar Sesión
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
     </motion.header>
