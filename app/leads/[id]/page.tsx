@@ -17,6 +17,7 @@ import {
   User,
   UserPlus,
   MessageSquare,
+  Zap,
 } from "lucide-react";
 import { useMockData } from "@/hooks/use-mock-data";
 import { Button } from "@/components/ui/button";
@@ -62,7 +63,7 @@ function generateStageHistory(currentStage: PipelineStage, createdAt: Date) {
 export default function LeadDetailPage({ params }: LeadDetailPageProps) {
   const { id } = use(params);
   const router = useRouter();
-  const { leads, activities, loading } = useMockData();
+  const { leads, messages, activities, loading } = useMockData();
 
   // ── Find lead ──────────────────────────────────────────
   const lead = useMemo(
@@ -74,6 +75,16 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
   const stageHistory = useMemo(
     () => (lead ? generateStageHistory(lead.pipelineStage, lead.createdAt) : []),
     [lead]
+  );
+
+  // ── Lead messages ──────────────────────────────────────
+  const leadMessages = useMemo(
+    () =>
+      messages
+        .filter((m) => m.leadId === id)
+        .slice(-8)
+        .reverse(),
+    [messages, id]
   );
 
   // ── Loading state ──────────────────────────────────────
@@ -194,11 +205,56 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
             </div>
           </motion.div>
 
-          {/* ── Notes Card ─────────────────────────────── */}
+          {/* ── Conversation History Card ────────────────── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.15 }}
+            className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-zinc-200">
+                Conversación Reciente
+              </h3>
+              <MessageSquare size={14} className="text-zinc-600" />
+            </div>
+            <div className="space-y-3">
+              {leadMessages.length === 0 ? (
+                <p className="py-4 text-center text-sm text-zinc-500">
+                  Sin mensajes
+                </p>
+              ) : (
+                leadMessages.map((msg) => {
+                  const isClient = msg.type === "client";
+                  const isSystem = msg.type === "system" || msg.type === "automation";
+                  return (
+                    <div
+                      key={msg.id}
+                      className={cn(
+                        "rounded-lg px-3 py-2 text-sm",
+                        isClient
+                          ? "mr-8 bg-white/[0.06] text-zinc-200"
+                          : isSystem
+                            ? "mx-4 text-center text-xs italic text-zinc-500"
+                            : "ml-8 bg-gradient-to-r from-emerald-600/30 to-emerald-700/20 text-zinc-100"
+                      )}
+                    >
+                      {msg.type === "automation" && (
+                        <Zap size={12} className="mr-1 inline text-amber-400" />
+                      )}
+                      {msg.content}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </motion.div>
+
+          {/* ── Notes Card ─────────────────────────────── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
             className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
           >
             <h3 className="mb-4 text-sm font-semibold text-zinc-200">

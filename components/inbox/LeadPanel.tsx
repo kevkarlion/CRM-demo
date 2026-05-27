@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Phone,
@@ -10,6 +11,7 @@ import {
   AlertCircle,
   User,
   Wrench,
+  ExternalLink,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -106,7 +108,16 @@ export function LeadPanel({
             </AvatarFallback>
           </Avatar>
           <div>
-            <h3 className="text-base font-semibold text-white">{lead.name}</h3>
+            <Link
+              href={`/leads/${lead.id}`}
+              className="group inline-flex items-center gap-1.5 text-base font-semibold text-white transition-colors hover:text-emerald-400"
+            >
+              {lead.name}
+              <ExternalLink
+                size={14}
+                className="text-zinc-600 transition-colors group-hover:text-emerald-400"
+              />
+            </Link>
             <p className="mt-0.5 text-xs text-zinc-500">{lead.equipment}</p>
           </div>
         </div>

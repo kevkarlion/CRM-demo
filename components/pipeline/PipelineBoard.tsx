@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useMemo, useEffect, useCallback, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useMockData } from "@/hooks/use-mock-data";
 import { PipelineColumn } from "./PipelineColumn";
 import type { PipelineStage, Lead } from "@/lib/types";
@@ -26,6 +27,7 @@ interface PipelineBoardProps {
 // ─── Component ─────────────────────────────────────────────
 
 export function PipelineBoard({ onAutoMovement }: PipelineBoardProps) {
+  const router = useRouter();
   const { leads, updateLeadStage, loading } = useMockData();
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [flashingLeadId, setFlashingLeadId] = useState<string | null>(null);
@@ -90,7 +92,9 @@ export function PipelineBoard({ onAutoMovement }: PipelineBoardProps) {
   // ── Handlers ──────────────────────────────────────────
   const handleLeadClick = useCallback((leadId: string) => {
     setSelectedLeadId((prev) => (prev === leadId ? null : leadId));
-  }, []);
+    // Navigate to lead detail on click
+    router.push(`/leads/${leadId}`);
+  }, [router]);
 
   return (
     <div className="flex gap-4 overflow-x-auto pb-4">
