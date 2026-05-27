@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -102,20 +101,16 @@ export function Header() {
 
       {/* Notificaciones */}
       <DropdownMenu>
-        <DropdownMenuTrigger>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative text-zinc-400 hover:text-white"
-          >
+        <DropdownMenuTrigger className="relative text-zinc-400 hover:text-white">
+          <span className="relative inline-flex items-center justify-center">
             <Bell size={20} />
             <Badge
               variant="default"
-              className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 p-0 text-[10px] font-bold text-white"
+              className="absolute -right-2 -top-2 flex size-4 items-center justify-center rounded-full bg-emerald-500 p-0 text-[10px] font-bold text-white"
             >
               3
             </Badge>
-          </Button>
+          </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72">
           <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
@@ -143,11 +138,8 @@ export function Header() {
 
       {/* Avatar / Usuario */}
       <DropdownMenu>
-        <DropdownMenuTrigger>
-          <Button
-            variant="ghost"
-            className="flex items-center gap-2 px-2 text-zinc-300 hover:text-white"
-          >
+        <DropdownMenuTrigger className="flex items-center gap-2 px-2 text-zinc-300 hover:text-white">
+          <span className="flex items-center gap-2">
             <Avatar size="sm">
               <AvatarFallback>OP</AvatarFallback>
             </Avatar>
@@ -155,7 +147,7 @@ export function Header() {
               Operador
             </span>
             <ChevronDown size={14} className="text-zinc-500" />
-          </Button>
+          </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
