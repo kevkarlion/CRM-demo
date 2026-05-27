@@ -1,48 +1,117 @@
 "use client";
 
+import * as React from "react";
 import { motion } from "framer-motion";
+import { Users, MessageSquare, CheckCircle2, Clock } from "lucide-react";
+import { useMockData } from "@/hooks/use-mock-data";
+import { mockChartData30d, mockPipelineData } from "@/lib/mock-data";
+import { MetricCard } from "@/components/dashboard/MetricCard";
+import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
+import { OverviewChart } from "@/components/dashboard/OverviewChart";
+import { ConversionChart } from "@/components/dashboard/ConversionChart";
+import { UrgencyList } from "@/components/dashboard/UrgencyList";
+import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
+
+// ─── Dashboard Page ─────────────────────────────────────────
 
 export default function DashboardPage() {
+  const { leads, conversations, activities, loading } = useMockData();
+
+  // ── Derived metrics ──────────────────────────────────────
+
+  const activeLeads = leads.filter((l) => l.status === "active").length;
+  const inConversation = conversations.filter(
+    (c) => c.status === "active" || c.status === "urgent"
+  ).length;
+  const completedToday = leads.filter(
+    (l) => l.pipelineStage === "completado"
+  ).length;
+  const avgResponseTime = "4.2 min";
+
+  // ── Loading state ────────────────────────────────────────
+
+  if (loading) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
+        <DashboardSkeleton />
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
       className="space-y-6"
     >
-      <div>
-        <h2 className="text-lg font-semibold text-white">
-          Bienvenido a ThermoCRM
-        </h2>
-        <p className="text-sm text-zinc-500">
-          Panel de administración de clientes y servicios de climatización
-        </p>
-      </div>
-
+      {/* ── Metrics Grid ────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: "Leads Activos", value: "—" },
-          { label: "Pendientes", value: "—" },
-          { label: "Completados Hoy", value: "—" },
-          { label: "Tiempo Respuesta", value: "—" },
-        ].map((card) => (
-          <div
-            key={card.label}
-            className="glass-card rounded-xl p-5"
-          >
-            <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-              {card.label}
-            </p>
-            <p className="mt-2 text-2xl font-bold text-white">{card.value}</p>
-          </div>
-        ))}
+        <MetricCard
+          label="Leads Activos"
+          value={activeLeads}
+          trend="up"
+          trendValue="+12%"
+          icon={<Users size={18} />}
+          delay={0}
+        />
+
+        <MetricCard
+          label="En Conversación"
+          value={inConversation}
+          trend="down"
+          trendValue="-5%"
+          icon={<MessageSquare size={18} />}
+          delay={0.1}
+        />
+
+        <MetricCard
+          label="Completados Hoy"
+          value={completedToday}
+          trend="up"
+          trendValue="+2"
+          icon={<CheckCircle2 size={18} />}
+          delay={0.2}
+        />
+
+        <MetricCard
+          label="Tiempo Promedio"
+          value={avgResponseTime}
+          trend="down"
+          trendValue="-18%"
+          icon={<Clock size={18} />}
+          delay={0.3}
+        />
       </div>
 
-      <div className="glass-card rounded-xl p-8 text-center">
-        <p className="text-zinc-500">
-          Los módulos de dashboard, inbox, pipeline, automations y métricas se
-          implementarán en los próximos PRs.
-        </p>
+      {/* ── Main Content (60/40) ────────────────────────── */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[60%_40%]">
+        {/* Overview Chart */}
+        <div className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5">
+          <OverviewChart data={mockChartData30d} />
+        </div>
+
+        {/* Activity Feed */}
+        <div className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5">
+          <ActivityFeed activities={activities} />
+        </div>
+      </div>
+
+      {/* ── Second Row (50/50) ──────────────────────────── */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Conversion Chart */}
+        <div className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5">
+          <ConversionChart data={mockPipelineData} />
+        </div>
+
+        {/* Urgency List */}
+        <div className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5">
+          <UrgencyList leads={leads} />
+        </div>
       </div>
     </motion.div>
   );
