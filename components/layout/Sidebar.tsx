@@ -140,8 +140,8 @@ export function Sidebar() {
       {/* Perfil / Config */}
       <div className="p-2 space-y-1">
         <Tooltip>
-          <TooltipTrigger>
-            <button
+          <TooltipTrigger className="w-full">
+            <span
               className={cn(
                 "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 transition-all hover:bg-white/[0.04] hover:text-zinc-200",
                 collapsed && "justify-center px-2"
@@ -160,7 +160,7 @@ export function Sidebar() {
                   </motion.span>
                 )}
               </AnimatePresence>
-            </button>
+            </span>
           </TooltipTrigger>
           {collapsed && (
             <TooltipContent side="right">Configuración</TooltipContent>
