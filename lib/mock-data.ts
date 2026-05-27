@@ -1113,6 +1113,34 @@ export const mockMetrics: Metric[] = [
     trendValue: "-18%",
     icon: "Clock",
   },
+  {
+    label: "Tasa de Conversión",
+    value: "24%",
+    trend: "up",
+    trendValue: "+5%",
+    icon: "TrendingUp",
+  },
+  {
+    label: "Presupuestos Aprobados",
+    value: 12,
+    trend: "up",
+    trendValue: "+3",
+    icon: "CheckCircle2",
+  },
+  {
+    label: "Consultas Hoy",
+    value: 8,
+    trend: "up",
+    trendValue: "+2",
+    icon: "MessageSquare",
+  },
+  {
+    label: "Ingreso Potencial",
+    value: "$580K",
+    trend: "up",
+    trendValue: "+18%",
+    icon: "DollarSign",
+  },
 ];
 
 // ─── Datos de charts (30 días) ─────────────────────────────

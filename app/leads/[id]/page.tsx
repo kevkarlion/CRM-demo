@@ -1,0 +1,360 @@
+"use client";
+
+import * as React from "react";
+import { use, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import {
+  ArrowLeft,
+  Phone,
+  Mail,
+  MapPin,
+  Wrench,
+  AlertTriangle,
+  FileText,
+  Clock,
+  History,
+  User,
+  UserPlus,
+  MessageSquare,
+} from "lucide-react";
+import { useMockData } from "@/hooks/use-mock-data";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { LeadProfile } from "@/components/lead-detail/LeadProfile";
+import { ActivityTimeline } from "@/components/lead-detail/ActivityTimeline";
+import { LeadDetailSkeleton } from "@/components/lead-detail/LeadDetailSkeleton";
+import { cn } from "@/lib/utils";
+import { formatRelativeTime, formatPhone, formatDate } from "@/lib/utils";
+import {
+  PRIORITY_LABELS,
+  PRIORITY_COLORS,
+  STAGE_LABELS,
+  PIPELINE_STAGES,
+} from "@/lib/types";
+import type { PipelineStage } from "@/lib/types";
+
+// ─── Props ─────────────────────────────────────────────────
+
+interface LeadDetailPageProps {
+  params: Promise<{ id: string }>;
+}
+
+// ─── Generate mock stage history ───────────────────────────
+
+function generateStageHistory(currentStage: PipelineStage, createdAt: Date) {
+  const stages: { stage: PipelineStage; date: Date }[] = [];
+  const currentIndex = PIPELINE_STAGES.indexOf(currentStage);
+
+  for (let i = 0; i <= currentIndex; i++) {
+    const daysOffset = currentIndex - i;
+    const date = new Date(createdAt);
+    date.setDate(date.getDate() + daysOffset);
+    stages.push({ stage: PIPELINE_STAGES[i], date });
+  }
+
+  return stages;
+}
+
+// ─── Lead Detail Page ───────────────────────────────────────
+
+export default function LeadDetailPage({ params }: LeadDetailPageProps) {
+  const { id } = use(params);
+  const router = useRouter();
+  const { leads, activities, loading } = useMockData();
+
+  // ── Find lead ──────────────────────────────────────────
+  const lead = useMemo(
+    () => leads.find((l) => l.id === id) ?? null,
+    [leads, id]
+  );
+
+  // ── Stage history ──────────────────────────────────────
+  const stageHistory = useMemo(
+    () => (lead ? generateStageHistory(lead.pipelineStage, lead.createdAt) : []),
+    [lead]
+  );
+
+  // ── Loading state ──────────────────────────────────────
+  if (loading) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
+        <LeadDetailSkeleton />
+      </motion.div>
+    );
+  }
+
+  // ── Not found ──────────────────────────────────────────
+  if (!lead) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="flex flex-col items-center justify-center gap-4 py-24"
+      >
+        <div className="flex size-16 items-center justify-center rounded-full bg-white/[0.04]">
+          <AlertTriangle size={28} className="text-zinc-600" />
+        </div>
+        <h2 className="text-lg font-semibold text-zinc-300">
+          Lead no encontrado
+        </h2>
+        <p className="text-sm text-zinc-500">
+          El lead que buscas no existe o fue eliminado.
+        </p>
+        <Button
+          variant="secondary"
+          onClick={() => router.push("/pipeline")}
+          className="mt-2 bg-white/[0.06] text-zinc-300 hover:bg-white/[0.1]"
+        >
+          <ArrowLeft size={14} />
+          Volver al Pipeline
+        </Button>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className="space-y-6"
+    >
+      {/* ── Back button ────────────────────────────────── */}
+      <button
+        onClick={() => router.back()}
+        className="flex items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-300"
+      >
+        <ArrowLeft size={15} />
+        Volver
+      </button>
+
+      {/* ── Profile Header ─────────────────────────────── */}
+      <LeadProfile lead={lead} />
+
+      {/* ── Two column layout (60/40) ──────────────────── */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[60%_40%]">
+        {/* ════ LEFT COLUMN ══════════════════════════════ */}
+        <div className="space-y-6">
+          {/* ── Contact Info Card ──────────────────────── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
+          >
+            <h3 className="mb-4 text-sm font-semibold text-zinc-200">
+              Información de Contacto
+            </h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex items-center gap-3 rounded-lg bg-white/[0.03] px-3 py-2.5">
+                <Phone size={15} className="text-emerald-400" />
+                <div>
+                  <p className="text-xs text-zinc-500">Teléfono</p>
+                  <p className="text-sm text-zinc-200">
+                    {formatPhone(lead.phone)}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-lg bg-white/[0.03] px-3 py-2.5">
+                <Mail size={15} className="text-blue-400" />
+                <div>
+                  <p className="text-xs text-zinc-500">Email</p>
+                  <p className="text-sm text-zinc-200">{lead.email}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-lg bg-white/[0.03] px-3 py-2.5">
+                <MapPin size={15} className="text-amber-400" />
+                <div>
+                  <p className="text-xs text-zinc-500">Ubicación</p>
+                  <p className="text-sm text-zinc-200">{lead.location}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-lg bg-white/[0.03] px-3 py-2.5">
+                <Wrench size={15} className="text-violet-400" />
+                <div>
+                  <p className="text-xs text-zinc-500">Equipo</p>
+                  <p className="text-sm text-zinc-200">{lead.equipment}</p>
+                </div>
+              </div>
+            </div>
+            {/* Problem */}
+            <div className="mt-3 flex items-start gap-3 rounded-lg bg-white/[0.03] px-3 py-2.5">
+              <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-400" />
+              <div>
+                <p className="text-xs text-zinc-500">Problema</p>
+                <p className="text-sm text-zinc-200">{lead.problem}</p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* ── Notes Card ─────────────────────────────── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.15 }}
+            className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
+          >
+            <h3 className="mb-4 text-sm font-semibold text-zinc-200">
+              Notas
+            </h3>
+            <Textarea
+              className="min-h-[100px] border-white/[0.08] bg-white/[0.03] text-sm text-zinc-300 placeholder:text-zinc-600"
+              placeholder="Escribí una nota..."
+              defaultValue={lead.notes}
+            />
+          </motion.div>
+
+          {/* ── Presupuestos Card ───────────────────────── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
+            className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
+          >
+            <h3 className="mb-4 text-sm font-semibold text-zinc-200">
+              Presupuestos
+            </h3>
+            <div className="flex flex-col items-center justify-center gap-2 py-8">
+              <div className="flex size-12 items-center justify-center rounded-full bg-white/[0.04]">
+                <FileText size={20} className="text-zinc-600" />
+              </div>
+              <p className="text-sm font-medium text-zinc-500">
+                Sin presupuestos registrados
+              </p>
+              <p className="text-xs text-zinc-600">
+                Los presupuestos aparecerán aquí cuando se generen
+              </p>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* ════ RIGHT COLUMN ═════════════════════════════ */}
+        <div className="space-y-6">
+          {/* ── Activity Timeline Card ──────────────────── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.15 }}
+            className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-zinc-200">
+                Actividad Reciente
+              </h3>
+              <MessageSquare size={14} className="text-zinc-600" />
+            </div>
+            <ActivityTimeline activities={activities} leadId={lead.id} />
+          </motion.div>
+
+          {/* ── Stage History Card ──────────────────────── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
+            className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-zinc-200">
+                Historial de Estados
+              </h3>
+              <History size={14} className="text-zinc-600" />
+            </div>
+            <div className="relative space-y-0 pl-5">
+              {/* Timeline line */}
+              <div className="absolute left-[7px] top-1.5 h-[calc(100%-12px)] w-px bg-white/[0.06]" />
+              {stageHistory.map((item, index) => {
+                const isCurrent = item.stage === lead.pipelineStage;
+                return (
+                  <div
+                    key={item.stage}
+                    className="relative flex items-start gap-3 pb-4 last:pb-0"
+                  >
+                    {/* Dot */}
+                    <div
+                      className={cn(
+                        "absolute left-[-13px] top-1.5 z-10 size-[14px] rounded-full ring-4 ring-[#0a0a0f]",
+                        isCurrent
+                          ? "bg-emerald-500"
+                          : "bg-white/[0.08]"
+                      )}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={cn(
+                          "text-sm",
+                          isCurrent
+                            ? "font-medium text-emerald-300"
+                            : "text-zinc-400"
+                        )}
+                      >
+                        {STAGE_LABELS[item.stage] ?? item.stage}
+                      </p>
+                      <p className="text-xs text-zinc-600">
+                        {formatDate(item.date)}
+                      </p>
+                    </div>
+                    {isCurrent && (
+                      <Badge
+                        variant="secondary"
+                        className="bg-emerald-500/10 text-xs text-emerald-400"
+                      >
+                        Actual
+                      </Badge>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+
+          {/* ── Tech Assigned Card ──────────────────────── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.25 }}
+            className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
+          >
+            <h3 className="mb-4 text-sm font-semibold text-zinc-200">
+              Técnico Asignado
+            </h3>
+            {lead.assignedTech ? (
+              <div className="flex items-center gap-3">
+                <div className="flex size-10 items-center justify-center rounded-full bg-violet-500/15">
+                  <User size={18} className="text-violet-400" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-zinc-200">
+                    {lead.assignedTech}
+                  </p>
+                  <p className="text-xs text-zinc-500">Técnico asignado</p>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-3 py-6">
+                <div className="flex size-12 items-center justify-center rounded-full bg-white/[0.04]">
+                  <User size={20} className="text-zinc-600" />
+                </div>
+                <p className="text-sm text-zinc-500">Sin asignar</p>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="gap-1.5 bg-white/[0.06] text-zinc-300 hover:bg-white/[0.1]"
+                >
+                  <UserPlus size={14} />
+                  Asignar técnico
+                </Button>
+              </div>
+            )}
+          </motion.div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
