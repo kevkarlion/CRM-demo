@@ -92,7 +92,7 @@ export function Sidebar() {
 
           return (
             <Tooltip key={item.href}>
-              <TooltipTrigger asChild>
+              <TooltipTrigger>
                 <Link
                   href={item.href}
                   className={cn(
@@ -140,7 +140,7 @@ export function Sidebar() {
       {/* Perfil / Config */}
       <div className="p-2 space-y-1">
         <Tooltip>
-          <TooltipTrigger asChild>
+          <TooltipTrigger>
             <button
               className={cn(
                 "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 transition-all hover:bg-white/[0.04] hover:text-zinc-200",

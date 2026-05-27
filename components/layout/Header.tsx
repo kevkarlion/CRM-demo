@@ -102,7 +102,7 @@ export function Header() {
 
       {/* Notificaciones */}
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+        <DropdownMenuTrigger>
           <Button
             variant="ghost"
             size="icon"
@@ -143,7 +143,7 @@ export function Header() {
 
       {/* Avatar / Usuario */}
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+        <DropdownMenuTrigger>
           <Button
             variant="ghost"
             className="flex items-center gap-2 px-2 text-zinc-300 hover:text-white"
