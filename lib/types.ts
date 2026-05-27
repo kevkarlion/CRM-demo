@@ -30,6 +30,22 @@ export type AutomationAction =
   | "send-message"
   | "notify";
 
+// ─── Presupuesto ────────────────────────────────────────────
+export interface Budget {
+  id: string;
+  amount: number;
+  description: string;
+  status: "sent" | "approved" | "rejected" | "expired";
+  createdAt: Date;
+  items: BudgetItem[];
+}
+
+export interface BudgetItem {
+  description: string;
+  amount: number;
+  quantity: number;
+}
+
 // ─── Lead ──────────────────────────────────────────────────
 export interface Lead {
   id: string;
@@ -40,6 +56,7 @@ export interface Lead {
   equipment: string;
   problem: string;
   priority: Priority;
+  priorityOverridden?: boolean;
   status: LeadStatus;
   pipelineStage: PipelineStage;
   source: string;
@@ -50,6 +67,7 @@ export interface Lead {
   value?: number;
   notes: string;
   avatar?: string;
+  budgets?: Budget[];
 }
 
 // ─── Mensaje ───────────────────────────────────────────────

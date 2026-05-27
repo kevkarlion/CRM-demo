@@ -89,6 +89,21 @@ export const mockLeads: Lead[] = [
     createdAt: new Date("2026-05-24T09:00:00"),
     value: 15000,
     notes: "Presupuesto de purgado y balanceo enviado. Esperando confirmación.",
+    budgets: [
+      {
+        id: "budget-1",
+        amount: 15000,
+        description: "Purgado y balanceo de radiadores",
+        status: "sent" as const,
+        createdAt: new Date("2026-05-25"),
+        items: [
+          { description: "Purgado manual de radiadores (8 unidades)", amount: 4000, quantity: 1 },
+          { description: "Balanceo hidráulico del sistema", amount: 6000, quantity: 1 },
+          { description: "Válvulas de purga (repuesto x2)", amount: 3000, quantity: 2 },
+          { description: "Mano de obra", amount: 2000, quantity: 1 },
+        ],
+      },
+    ],
   },
   {
     id: "lead-5",
@@ -144,6 +159,21 @@ export const mockLeads: Lead[] = [
     createdAt: new Date("2026-05-23T08:00:00"),
     value: 40000,
     notes: "Presupuesto para revisión completa. Esperando respuesta.",
+    budgets: [
+      {
+        id: "budget-2",
+        amount: 40000,
+        description: "Revisión completa de caldera",
+        status: "sent" as const,
+        createdAt: new Date("2026-05-24"),
+        items: [
+          { description: "Revisión general de caldera", amount: 8000, quantity: 1 },
+          { description: "Limpieza de intercambiador", amount: 5000, quantity: 1 },
+          { description: "Kit de juntas y O-rings", amount: 3500, quantity: 1 },
+          { description: "Mano de obra especializada", amount: 6500, quantity: 1 },
+        ],
+      },
+    ],
   },
   {
     id: "lead-8",
@@ -217,6 +247,21 @@ export const mockLeads: Lead[] = [
     createdAt: new Date("2026-05-22T11:00:00"),
     value: 18000,
     notes: "Presupuesto para reparación de pérdida enviado.",
+    budgets: [
+      {
+        id: "budget-3",
+        amount: 18000,
+        description: "Reparación de pérdida de agua en caldera",
+        status: "sent" as const,
+        createdAt: new Date("2026-05-23"),
+        items: [
+          { description: "Detección de pérdida con cámara térmica", amount: 4000, quantity: 1 },
+          { description: "Reparación de junta del intercambiador", amount: 7000, quantity: 1 },
+          { description: "Válvula de seguridad (repuesto)", amount: 3500, quantity: 1 },
+          { description: "Mano de obra", amount: 3500, quantity: 1 },
+        ],
+      },
+    ],
   },
   {
     id: "lead-12",
@@ -290,6 +335,21 @@ export const mockLeads: Lead[] = [
     createdAt: new Date("2026-05-19T09:00:00"),
     value: 48000,
     notes: "Presupuesto para balanceo de sistema enviado.",
+    budgets: [
+      {
+        id: "budget-4",
+        amount: 48000,
+        description: "Balanceo hidráulico de sistema central",
+        status: "sent" as const,
+        createdAt: new Date("2026-05-22"),
+        items: [
+          { description: "Diagnóstico de desbalanceo por termografía", amount: 8000, quantity: 1 },
+          { description: "Balanceo de circuito (5 zonas)", amount: 15000, quantity: 1 },
+          { description: "Válvulas de balanceo (repuesto x3)", amount: 12000, quantity: 3 },
+          { description: "Mano de obra", amount: 5000, quantity: 1 },
+        ],
+      },
+    ],
   },
   {
     id: "lead-16",
@@ -381,6 +441,34 @@ export const mockLeads: Lead[] = [
     createdAt: new Date("2026-05-14T10:00:00"),
     value: 95000,
     notes: "Presupuesto enviado con 2 opciones de equipos.",
+    budgets: [
+      {
+        id: "budget-5",
+        amount: 95000,
+        description: "Instalación de 2 splits (Opción A: Samsung)",
+        status: "sent" as const,
+        createdAt: new Date("2026-05-24"),
+        items: [
+          { description: "Aire acondicionado Samsung 3000W inverter x2", amount: 60000, quantity: 2 },
+          { description: "Soportes para instalación", amount: 5000, quantity: 1 },
+          { description: "Cableado y materiales eléctricos", amount: 7500, quantity: 1 },
+          { description: "Mano de obra de instalación", amount: 8000, quantity: 1 },
+        ],
+      },
+      {
+        id: "budget-6",
+        amount: 78000,
+        description: "Instalación de 2 splits (Opción B: BGH)",
+        status: "sent" as const,
+        createdAt: new Date("2026-05-24"),
+        items: [
+          { description: "Aire acondicionado BGH 2500W inverter x2", amount: 45000, quantity: 2 },
+          { description: "Soportes para instalación", amount: 5000, quantity: 1 },
+          { description: "Cableado y materiales eléctricos", amount: 7500, quantity: 1 },
+          { description: "Mano de obra de instalación", amount: 8000, quantity: 1 },
+        ],
+      },
+    ],
   },
 ];
 

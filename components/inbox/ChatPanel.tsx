@@ -6,11 +6,9 @@ import { Send, Zap } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatRelativeTime, formatDate } from "@/lib/utils";
-import type { Conversation, Message, Priority } from "@/lib/types";
-import { STAGE_LABELS, PRIORITY_LABELS, PRIORITY_COLORS } from "@/lib/types";
+import type { Conversation, Message } from "@/lib/types";
 import { MessageBubble } from "./MessageBubble";
 
 // ─── Constants ──────────────────────────────────────────────
@@ -21,13 +19,6 @@ const QUICK_ACTIONS = [
   { label: "Marcar como urgente", action: "urgent" },
 ];
 
-const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
-  active: { label: "Activa", className: "text-emerald-400" },
-  pending: { label: "Pendiente", className: "text-amber-400" },
-  urgent: { label: "Urgente", className: "text-red-400" },
-  closed: { label: "Cerrada", className: "text-zinc-500" },
-};
-
 // ─── Props ──────────────────────────────────────────────────
 
 interface ChatPanelProps {
@@ -37,15 +28,6 @@ interface ChatPanelProps {
 }
 
 // ─── Helpers ────────────────────────────────────────────────
-
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
 
 function getDateLabel(date: Date): string {
   const now = new Date();
@@ -156,7 +138,7 @@ export function ChatPanel({
   // ── Empty state ─────────────────────────────────────────
   if (!conversation) {
     return (
-      <div className="flex h-full items-center justify-center rounded-xl border border-white/[0.06] bg-white/[0.04]">
+      <div className="flex h-full items-center justify-center">
         <div className="text-center text-zinc-500">
           <div className="mb-3 text-4xl">💬</div>
           <p className="text-sm">Seleccioná una conversación</p>
@@ -169,52 +151,11 @@ export function ChatPanel({
   }
 
   const dateGroups = groupMessagesByDate(messages);
-  const statusConfig = STATUS_CONFIG[conversation.status] ?? STATUS_CONFIG.active;
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-white/[0.06] bg-white/[0.04]">
-      {/* ── Header ────────────────────────────────────────── */}
-      <div className="flex shrink-0 items-center gap-3 border-b border-white/[0.06] px-5 py-3.5">
-        <div className="flex size-10 items-center justify-center rounded-full bg-white/[0.06] text-sm font-medium text-zinc-300">
-          {getInitials(conversation.leadName)}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate text-sm font-semibold text-white">
-              {conversation.leadName}
-            </h3>
-            <span
-              className={cn(
-                "shrink-0 text-[10px] font-medium",
-                statusConfig.className
-              )}
-            >
-              {statusConfig.label}
-            </span>
-          </div>
-          <div className="mt-0.5 flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className={cn(
-                "h-4 border px-1.5 text-[9px] font-medium",
-                PRIORITY_COLORS[conversation.priority]
-              )}
-            >
-              {PRIORITY_LABELS[conversation.priority]}
-            </Badge>
-            <Badge
-              variant="secondary"
-              className="h-4 bg-white/[0.04] px-1.5 text-[9px] font-medium text-zinc-400"
-            >
-              {STAGE_LABELS[conversation.stage]}
-            </Badge>
-          </div>
-        </div>
-      </div>
-
+    <div className="flex h-full flex-col">
       {/* ── Messages Area ────────────────────────────────── */}
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-3 py-4">
           {dateGroups.map((group) => (
             <div key={group.date}>

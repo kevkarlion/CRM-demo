@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Geist_Mono } from "next/font/google";
-import { ThemeProvider } from "next-themes";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RealtimeProvider } from "@/features/realtime/realtime-provider";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -38,25 +37,17 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="flex min-h-full bg-[#0a0a0f] text-[#f1f1f5] antialiased">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          forcedTheme="dark"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          <TooltipProvider delay={300}>
-            <RealtimeProvider>
-              <Sidebar />
-              <div className="flex flex-1 flex-col overflow-hidden">
-                <Header />
-                <main className="flex-1 overflow-y-auto p-6">
-                  {children}
-                </main>
-              </div>
-            </RealtimeProvider>
-          </TooltipProvider>
-        </ThemeProvider>
+        <TooltipProvider delay={300}>
+          <RealtimeProvider>
+            <Sidebar />
+            <div className="flex flex-1 flex-col overflow-hidden">
+              <Header />
+              <main className="flex-1 overflow-y-auto p-6">
+                {children}
+              </main>
+            </div>
+          </RealtimeProvider>
+        </TooltipProvider>
       </body>
     </html>
   );

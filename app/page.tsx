@@ -89,27 +89,27 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Main Content (60/40) ────────────────────────── */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[60%_40%]">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         {/* Overview Chart */}
-        <div className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5">
+        <div className="w-full rounded-xl border border-white/[0.06] bg-white/[0.04] p-5 lg:w-[60%]">
           <OverviewChart data={mockChartData30d} />
         </div>
 
         {/* Activity Feed */}
-        <div className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5">
+        <div className="w-full rounded-xl border border-white/[0.06] bg-white/[0.04] p-5 lg:w-[40%]">
           <ActivityFeed activities={activities} />
         </div>
       </div>
 
       {/* ── Second Row (50/50) ──────────────────────────── */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         {/* Conversion Chart */}
-        <div className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5">
+        <div className="w-full rounded-xl border border-white/[0.06] bg-white/[0.04] p-5 lg:w-1/2">
           <ConversionChart data={mockPipelineData} />
         </div>
 
         {/* Urgency List */}
-        <div className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5">
+        <div className="w-full rounded-xl border border-white/[0.06] bg-white/[0.04] p-5 lg:w-1/2">
           <UrgencyList leads={leads} />
         </div>
       </div>

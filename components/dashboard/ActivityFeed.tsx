@@ -13,6 +13,7 @@ import {
   FileText,
   Inbox,
 } from "lucide-react";
+import Link from "next/link";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useRealtime } from "@/features/realtime/realtime-provider";
 import { formatRelativeTime } from "@/lib/utils";
@@ -237,7 +238,7 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
         <ScrollArea className="flex-1">
           <div ref={scrollRef} className="space-y-0.5 pr-3">
             <AnimatePresence mode="popLayout" initial={false}>
-              {liveActivities.map((activity, idx) => (
+              {liveActivities.slice(0, 5).map((activity, idx) => (
                 <ActivityItem
                   key={activity.id}
                   activity={activity}
@@ -247,6 +248,17 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
             </AnimatePresence>
           </div>
         </ScrollArea>
+      )}
+
+      {/* Show more link — only when there are more than 5 */}
+      {liveActivities.length > 5 && (
+        <Link
+          href="/inbox"
+          className="mt-2 flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs text-zinc-500 transition-colors hover:bg-white/[0.03] hover:text-zinc-300"
+        >
+          Ver toda la actividad
+          <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+        </Link>
       )}
     </div>
   );

@@ -18,6 +18,10 @@ import {
   UserPlus,
   MessageSquare,
   Zap,
+  CheckCircle2,
+  XCircle,
+  Clock3,
+  Send,
 } from "lucide-react";
 import { useMockData } from "@/hooks/use-mock-data";
 import { Button } from "@/components/ui/button";
@@ -33,13 +37,32 @@ import {
   PRIORITY_COLORS,
   STAGE_LABELS,
   PIPELINE_STAGES,
+  type Priority,
 } from "@/lib/types";
-import type { PipelineStage } from "@/lib/types";
+import type { PipelineStage, Budget } from "@/lib/types";
+import { calculatePriority } from "@/lib/priority-rules";
 
 // ─── Props ─────────────────────────────────────────────────
 
 interface LeadDetailPageProps {
   params: Promise<{ id: string }>;
+}
+
+// ─── Budget helpers ────────────────────────────────────────
+
+const BUDGET_STATUS: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
+  sent: { label: "Enviado", color: "text-blue-400", icon: <Send size={14} /> },
+  approved: { label: "Aprobado", color: "text-emerald-400", icon: <CheckCircle2 size={14} /> },
+  rejected: { label: "Rechazado", color: "text-red-400", icon: <XCircle size={14} /> },
+  expired: { label: "Vencido", color: "text-zinc-500", icon: <Clock3 size={14} /> },
+};
+
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    maximumFractionDigits: 0,
+  }).format(amount);
 }
 
 // ─── Generate mock stage history ───────────────────────────
@@ -49,9 +72,8 @@ function generateStageHistory(currentStage: PipelineStage, createdAt: Date) {
   const currentIndex = PIPELINE_STAGES.indexOf(currentStage);
 
   for (let i = 0; i <= currentIndex; i++) {
-    const daysOffset = currentIndex - i;
     const date = new Date(createdAt);
-    date.setDate(date.getDate() + daysOffset);
+    date.setDate(date.getDate() + i);
     stages.push({ stage: PIPELINE_STAGES[i], date });
   }
 
@@ -63,7 +85,7 @@ function generateStageHistory(currentStage: PipelineStage, createdAt: Date) {
 export default function LeadDetailPage({ params }: LeadDetailPageProps) {
   const { id } = use(params);
   const router = useRouter();
-  const { leads, messages, activities, loading } = useMockData();
+  const { leads, messages, activities, loading, updateLeadPriority, recalculatePriority } = useMockData();
 
   // ── Find lead ──────────────────────────────────────────
   const lead = useMemo(
@@ -74,6 +96,12 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
   // ── Stage history ──────────────────────────────────────
   const stageHistory = useMemo(
     () => (lead ? generateStageHistory(lead.pipelineStage, lead.createdAt) : []),
+    [lead]
+  );
+
+  // ── Auto priority (for display) ────────────────────────
+  const autoPriority = useMemo(
+    () => (lead ? calculatePriority(lead) : null),
     [lead]
   );
 
@@ -274,25 +302,195 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
             transition={{ duration: 0.4, delay: 0.2 }}
             className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
           >
-            <h3 className="mb-4 text-sm font-semibold text-zinc-200">
-              Presupuestos
-            </h3>
-            <div className="flex flex-col items-center justify-center gap-2 py-8">
-              <div className="flex size-12 items-center justify-center rounded-full bg-white/[0.04]">
-                <FileText size={20} className="text-zinc-600" />
-              </div>
-              <p className="text-sm font-medium text-zinc-500">
-                Sin presupuestos registrados
-              </p>
-              <p className="text-xs text-zinc-600">
-                Los presupuestos aparecerán aquí cuando se generen
-              </p>
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-zinc-200">
+                Presupuestos
+              </h3>
+              {lead.budgets && lead.budgets.length > 1 && (
+                <span className="text-xs text-zinc-500">
+                  {lead.budgets.length} opciones
+                </span>
+              )}
             </div>
+            {lead.budgets && lead.budgets.length > 0 ? (
+              <div className="space-y-3">
+                {lead.budgets.map((budget) => {
+                  const statusConfig = BUDGET_STATUS[budget.status] ?? BUDGET_STATUS.sent;
+                  return (
+                    <div
+                      key={budget.id}
+                      className="rounded-lg border border-white/[0.06] bg-white/[0.03] p-4 transition-colors hover:border-white/[0.1]"
+                    >
+                      {/* Budget header */}
+                      <div className="mb-3 flex items-start justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-zinc-200">
+                            {budget.description}
+                          </p>
+                          <p className="mt-0.5 text-xs text-zinc-500">
+                            {formatDate(budget.createdAt)}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-zinc-100">
+                            {formatCurrency(budget.amount)}
+                          </span>
+                          <span className={cn("flex items-center gap-1 text-xs font-medium", statusConfig.color)}>
+                            {statusConfig.icon}
+                            {statusConfig.label}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Line items */}
+                      <div className="space-y-1.5">
+                        {budget.items.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center justify-between text-xs"
+                          >
+                            <span className="text-zinc-400">
+                              {item.quantity > 1
+                                ? `${item.description} x${item.quantity}`
+                                : item.description}
+                            </span>
+                            <span className="text-zinc-500">
+                              {formatCurrency(item.amount * item.quantity)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Total row */}
+                      <div className="mt-2 flex items-center justify-between border-t border-white/[0.06] pt-2 text-xs font-medium">
+                        <span className="text-zinc-500">Total</span>
+                        <span className="text-zinc-200">{formatCurrency(budget.amount)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 py-8">
+                <div className="flex size-12 items-center justify-center rounded-full bg-white/[0.04]">
+                  <FileText size={20} className="text-zinc-600" />
+                </div>
+                <p className="text-sm font-medium text-zinc-500">
+                  Sin presupuestos registrados
+                </p>
+                <p className="text-xs text-zinc-600">
+                  Los presupuestos aparecerán aquí cuando se generen
+                </p>
+              </div>
+            )}
           </motion.div>
         </div>
 
         {/* ════ RIGHT COLUMN ═════════════════════════════ */}
         <div className="space-y-6">
+          {/* ── Priority Card ──────────────────────────── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-5"
+          >
+            <h3 className="mb-4 text-sm font-semibold text-zinc-200">
+              Prioridad
+            </h3>
+            <div className="space-y-4">
+              {/* Current priority */}
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-zinc-500">Actual</span>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                    PRIORITY_COLORS[lead.priority]
+                  )}
+                >
+                  <AlertTriangle size={11} />
+                  {PRIORITY_LABELS[lead.priority]}
+                </span>
+              </div>
+
+              {/* Auto vs Manual indicator */}
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-zinc-500">Asignación</span>
+                <span className="flex items-center gap-1 text-xs text-zinc-400">
+                  {lead.priorityOverridden ? (
+                    <>
+                      <UserPlus size={12} className="text-amber-400" />
+                      Manual
+                    </>
+                  ) : (
+                    <>
+                      <Zap size={12} className="text-emerald-400" />
+                      Automática
+                    </>
+                  )}
+                </span>
+              </div>
+
+              {/* Auto reason */}
+              {autoPriority && !lead.priorityOverridden && (
+                <div className="flex items-start gap-1.5 text-xs text-zinc-500">
+                  <span className="mt-0.5 shrink-0">ℹ️</span>
+                  <span>{autoPriority.reason}</span>
+                </div>
+              )}
+
+              {/* Change buttons */}
+              <div className="space-y-1.5">
+                <p className="text-[10px] font-medium uppercase tracking-wider text-zinc-600">
+                  Cambiar a
+                </p>
+                <div className="flex gap-1.5">
+                  {(["urgent", "high", "medium", "low"] as Priority[]).map(
+                    (p) => {
+                      const isActive = lead.priority === p;
+                      return (
+                        <button
+                          key={p}
+                          onClick={() => {
+                            if (!isActive) updateLeadPriority(lead.id, p);
+                          }}
+                          className={cn(
+                            "flex-1 rounded-lg px-2 py-1.5 text-center text-[10px] font-medium transition-all",
+                            isActive
+                              ? cn(
+                                  "ring-1",
+                                  p === "urgent"
+                                    ? "bg-red-500/15 text-red-400 ring-red-500/30"
+                                    : p === "high"
+                                      ? "bg-amber-500/15 text-amber-400 ring-amber-500/30"
+                                      : p === "medium"
+                                        ? "bg-blue-500/15 text-blue-400 ring-blue-500/30"
+                                        : "bg-zinc-500/15 text-zinc-400 ring-zinc-500/30"
+                                )
+                              : "bg-white/[0.03] text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-300"
+                          )}
+                        >
+                          {PRIORITY_LABELS[p]}
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+              </div>
+
+              {/* Recalcular button (only if overridden) */}
+              {lead.priorityOverridden && (
+                <button
+                  onClick={() => recalculatePriority(lead.id)}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/[0.03] px-3 py-2 text-xs text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-zinc-300"
+                >
+                  <Zap size={12} />
+                  Recalcular prioridad automática
+                </button>
+              )}
+            </div>
+          </motion.div>
+
           {/* ── Activity Timeline Card ──────────────────── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -341,7 +539,7 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
                           : "bg-white/[0.08]"
                       )}
                     />
-                    <div className="min-w-0 flex-1">
+                    <div className="ml-3 min-w-0 flex-1">
                       <p
                         className={cn(
                           "text-sm",

@@ -9,6 +9,7 @@ import {
   mockMetrics,
   mockAutomations,
 } from "@/lib/mock-data";
+import { calculatePriority } from "@/lib/priority-rules";
 import { generateId } from "@/lib/utils";
 import type {
   Lead,
@@ -49,6 +50,7 @@ export interface UseMockDataReturn {
   // CRUD simulado
   addNoteToLead: (leadId: string, note: string) => void;
   updateLeadPriority: (leadId: string, priority: Priority) => void;
+  recalculatePriority: (leadId: string) => void;
   updateLeadStage: (leadId: string, stage: PipelineStage) => void;
   updateLeadStatus: (leadId: string, status: LeadStatus) => void;
   assignTech: (leadId: string, techName: string) => void;
@@ -167,7 +169,19 @@ export function useMockData(): UseMockDataReturn {
 
   const updateLeadPriority = useCallback((leadId: string, priority: Priority) => {
     setLeads((prev) =>
-      prev.map((l) => (l.id === leadId ? { ...l, priority } : l))
+      prev.map((l) =>
+        l.id === leadId ? { ...l, priority, priorityOverridden: true } : l
+      )
+    );
+  }, []);
+
+  const recalculatePriority = useCallback((leadId: string) => {
+    setLeads((prev) =>
+      prev.map((l) => {
+        if (l.id !== leadId) return l;
+        const result = calculatePriority(l);
+        return { ...l, priority: result.priority, priorityOverridden: false };
+      })
     );
   }, []);
 
@@ -261,6 +275,7 @@ export function useMockData(): UseMockDataReturn {
     filterLeadsByStatus,
     addNoteToLead,
     updateLeadPriority,
+    recalculatePriority,
     updateLeadStage,
     updateLeadStatus,
     assignTech,

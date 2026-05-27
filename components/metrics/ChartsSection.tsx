@@ -103,11 +103,11 @@ const stageLabels: Record<string, string> = {
 
 // ─── Pie chart colors ──────────────────────────────────────
 
-const PIE_COLORS = {
-  urgent: "#f04438",
-  high: "#f59e0b",
-  medium: "#3b82f6",
-  low: "#808098",
+const PIE_COLORS: Record<string, string> = {
+  urgente: "#f04438",
+  alta: "#f59e0b",
+  media: "#3b82f6",
+  baja: "#808098",
 };
 
 // ─── Props ─────────────────────────────────────────────────

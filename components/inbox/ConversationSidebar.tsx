@@ -108,7 +108,7 @@ export function ConversationSidebar({
       </div>
 
       {/* ── Conversation list ─────────────────────────────── */}
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         <AnimatePresence mode="popLayout">
           {conversations.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-sm text-zinc-500">
