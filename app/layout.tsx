@@ -3,8 +3,7 @@ import { Inter } from "next/font/google";
 import { Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RealtimeProvider } from "@/features/realtime/realtime-provider";
-import { Sidebar } from "@/components/layout/Sidebar";
-import { Header } from "@/components/layout/Header";
+import { LayoutClient } from "@/components/layout/LayoutClient";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,13 +38,7 @@ export default function RootLayout({
       <body className="flex min-h-full bg-[#0a0a0f] text-[#f1f1f5] antialiased">
         <TooltipProvider delay={300}>
           <RealtimeProvider>
-            <Sidebar />
-            <div className="flex flex-1 flex-col overflow-hidden">
-              <Header />
-              <main className="flex-1 overflow-y-auto p-6">
-                {children}
-              </main>
-            </div>
+            <LayoutClient>{children}</LayoutClient>
           </RealtimeProvider>
         </TooltipProvider>
       </body>

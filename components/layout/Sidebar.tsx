@@ -42,18 +42,34 @@ const navItems: NavItem[] = [
   { label: "Métricas", href: "/metrics", icon: <BarChart3 size={20} /> },
 ];
 
+// ─── Props ──────────────────────────────────────────────────
+
+interface SidebarProps {
+  mobile?: boolean;
+  onClose?: () => void;
+}
+
 // ─── Sidebar ───────────────────────────────────────────────
 
-export function Sidebar() {
+export function Sidebar({ mobile, onClose }: SidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+
+  const isCollapsible = !mobile;
+
+  const handleNavClick = (href: string) => {
+    // Cerrar Sheet en mobile después de navegar
+    if (mobile && onClose) {
+      onClose();
+    }
+  };
 
   return (
     <motion.aside
       layout
       className={cn(
-        "relative z-30 flex h-screen flex-col border-r border-white/[0.06] bg-[#0a0a0f]/95 backdrop-blur-xl",
-        collapsed ? "w-[68px]" : "w-[240px]"
+        "relative z-30 flex h-screen flex-col border-r border-white/[0.06] bg-[#0a0a0f/95] backdrop-blur-xl",
+        isCollapsible ? (collapsed ? "w-[68px]" : "w-[240px]") : "w-[240px]"
       )}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
     >
@@ -61,14 +77,14 @@ export function Sidebar() {
       <div
         className={cn(
           "flex items-center gap-3 px-4 pt-6 pb-4",
-          collapsed && "justify-center px-2"
+          isCollapsible && collapsed && "justify-center px-2"
         )}
       >
         <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-lg shadow-emerald-500/20">
           <Flame size={18} className="text-white" />
         </div>
         <AnimatePresence mode="wait">
-          {!collapsed && (
+          {(!isCollapsible || !collapsed) && (
             <motion.span
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}
@@ -95,9 +111,10 @@ export function Sidebar() {
               <TooltipTrigger>
                 <Link
                   href={item.href}
+                  onClick={() => handleNavClick(item.href)}
                   className={cn(
                     "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
-                    collapsed && "justify-center px-2",
+                    isCollapsible && collapsed && "justify-center px-2",
                     isActive
                       ? "bg-white/[0.08] text-white shadow-sm"
                       : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
@@ -106,14 +123,14 @@ export function Sidebar() {
                   {/* Active indicator */}
                   {isActive && (
                     <motion.div
-                      layoutId="sidebar-active"
+                      layoutId={mobile ? undefined : "sidebar-active"}
                       className="absolute inset-0 rounded-lg bg-white/[0.08]"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
                   )}
                   <span className="relative z-10">{item.icon}</span>
                   <AnimatePresence mode="wait">
-                    {!collapsed && (
+                    {(!isCollapsible || !collapsed) && (
                       <motion.span
                         initial={{ opacity: 0, x: -6 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -127,7 +144,7 @@ export function Sidebar() {
                   </AnimatePresence>
                 </Link>
               </TooltipTrigger>
-              {collapsed && (
+              {isCollapsible && collapsed && (
                 <TooltipContent side="right">{item.label}</TooltipContent>
               )}
             </Tooltip>
@@ -144,12 +161,12 @@ export function Sidebar() {
             <span
               className={cn(
                 "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 transition-all hover:bg-white/[0.04] hover:text-zinc-200",
-                collapsed && "justify-center px-2"
+                isCollapsible && collapsed && "justify-center px-2"
               )}
             >
               <Settings size={20} />
               <AnimatePresence mode="wait">
-                {!collapsed && (
+                {(!isCollapsible || !collapsed) && (
                   <motion.span
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -162,12 +179,12 @@ export function Sidebar() {
               </AnimatePresence>
             </span>
           </TooltipTrigger>
-          {collapsed && (
+          {isCollapsible && collapsed && (
             <TooltipContent side="right">Configuración</TooltipContent>
           )}
         </Tooltip>
 
-        {!collapsed ? (
+        {!isCollapsible || !collapsed ? (
           <div className="flex items-center gap-3 rounded-lg px-3 py-2.5">
             <Avatar size="sm">
               <AvatarFallback>OP</AvatarFallback>
@@ -188,17 +205,19 @@ export function Sidebar() {
         )}
       </div>
 
-      {/* Toggle collapse */}
-      <button
-        onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-1/2 z-20 flex size-6 items-center justify-center rounded-full border border-white/[0.06] bg-[#12121a] text-zinc-400 shadow-lg transition-colors hover:border-white/[0.12] hover:text-white"
-      >
-        {collapsed ? (
-          <ChevronRight size={14} />
-        ) : (
-          <ChevronLeft size={14} />
-        )}
-      </button>
+      {/* Toggle collapse — solo desktop */}
+      {isCollapsible && (
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="absolute -right-3 top-1/2 z-20 flex size-6 items-center justify-center rounded-full border border-white/[0.06] bg-[#12121a] text-zinc-400 shadow-lg transition-colors hover:border-white/[0.12] hover:text-white"
+        >
+          {collapsed ? (
+            <ChevronRight size={14} />
+          ) : (
+            <ChevronLeft size={14} />
+          )}
+        </button>
+      )}
     </motion.aside>
   );
 }

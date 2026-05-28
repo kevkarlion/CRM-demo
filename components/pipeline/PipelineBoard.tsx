@@ -6,7 +6,14 @@ import { useRouter } from "next/navigation";
 import { useMockData } from "@/hooks/use-mock-data";
 import { PipelineColumn } from "./PipelineColumn";
 import type { PipelineStage, Lead } from "@/lib/types";
-import { PIPELINE_STAGES } from "@/lib/types";
+import { PIPELINE_STAGES, STAGE_LABELS } from "@/lib/types";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 // ─── Stage order for advancement ────────────────────────────
 
@@ -89,6 +96,24 @@ export function PipelineBoard({ onAutoMovement }: PipelineBoardProps) {
     return () => clearInterval(interval);
   }, [loading, updateLeadStage, onAutoMovement]);
 
+  // ── Scroll ref for mobile column nav ──────────────────
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [selectedStage, setSelectedStage] = useState<string>("");
+
+  const handleStageSelect = useCallback((stage: string | null) => {
+    if (!stage) return;
+    setSelectedStage(stage);
+    // Scroll to the selected column
+    if (scrollRef.current) {
+      const column = scrollRef.current.querySelector(
+        `[data-stage="${stage}"]`
+      ) as HTMLElement | null;
+      if (column) {
+        column.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+      }
+    }
+  }, []);
+
   // ── Handlers ──────────────────────────────────────────
   const handleLeadClick = useCallback((leadId: string) => {
     setSelectedLeadId((prev) => (prev === leadId ? null : leadId));
@@ -97,17 +122,36 @@ export function PipelineBoard({ onAutoMovement }: PipelineBoardProps) {
   }, [router]);
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4">
-      {PIPELINE_STAGES.map((stage) => (
-        <PipelineColumn
-          key={stage}
-          stage={stage}
-          leads={leadsByStage[stage]}
-          selectedLeadId={selectedLeadId}
-          flashingLeadId={flashingLeadId}
-          onLeadClick={handleLeadClick}
-        />
-      ))}
-    </div>
+    <>
+      {/* Stage selector — mobile only */}
+      <div className="mb-3 md:hidden">
+        <Select value={selectedStage} onValueChange={handleStageSelect}>
+          <SelectTrigger className="w-full border-white/[0.06] bg-white/[0.04] text-sm text-zinc-300">
+            <SelectValue placeholder="Ir a etapa..." />
+          </SelectTrigger>
+          <SelectContent>
+            {PIPELINE_STAGES.map((stage) => (
+              <SelectItem key={stage} value={stage}>
+                {STAGE_LABELS[stage] ?? stage}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Kanban board */}
+      <div ref={scrollRef} className="flex gap-4 overflow-x-auto pb-4">
+        {PIPELINE_STAGES.map((stage) => (
+          <PipelineColumn
+            key={stage}
+            stage={stage}
+            leads={leadsByStage[stage]}
+            selectedLeadId={selectedLeadId}
+            flashingLeadId={flashingLeadId}
+            onLeadClick={handleLeadClick}
+          />
+        ))}
+      </div>
+    </>
   );
 }

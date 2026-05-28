@@ -64,7 +64,7 @@ export function PipelineColumn({
   const color = STAGE_COLORS[stage];
 
   return (
-    <div className="flex w-[260px] shrink-0 flex-col rounded-xl border border-white/[0.06] bg-white/[0.04]">
+    <div data-stage={stage} className="flex w-[260px] shrink-0 flex-col rounded-xl border border-white/[0.06] bg-white/[0.04]">
       {/* ── Column Header ──────────────────────────────── */}
       <div className="sticky top-0 z-10 rounded-t-xl bg-[#0a0a0f]/90 px-3 py-3 backdrop-blur-md">
         <div className="flex items-center gap-2">
